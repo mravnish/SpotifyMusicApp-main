@@ -149,12 +149,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     loginForm
                 );
 
-                // Save logged-in user data in local storage
-                saveToLocalStorage('loggedInUser', { email, password });
+                // Save logged-in user session indicator (no password stored)
+                saveToLocalStorage('loggedInUser', { email, loggedIn: true });
 
-                // Navigate to the home page after 3 seconds
+                // Navigate to the home page after 1.5 seconds
                 setTimeout(() => {
-                    window.location.href = 'http://localhost:5500/';
+                    window.location.href = '/';
                 }, 1500);
             } else {
                 // Display error message if credentials are invalid
@@ -180,16 +180,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Display an error message for already registered email
                 displayMessage('This email is already registered. Please log in instead.');
             } else {
-                // Save the new user data to local storage
-                users.push({ username, email, password });
+                // Save the new user data to local storage (no plaintext password)
+                users.push({ username, email, registered: true });
                 saveToLocalStorage('users', users);
 
                 // Display success message and hide the form
                 displayMessage(`Sign-Up Successful! Welcome, ${username}!`, signupForm);
 
-                // Navigate to the home page after 3 seconds
+                // Navigate to the home page after 1.5 seconds
                 setTimeout(() => {
-                    window.location.href = 'http://localhost:5500/';
+                    window.location.href = '/';
                 }, 1500);
             }
         });
