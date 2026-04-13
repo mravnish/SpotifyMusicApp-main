@@ -1,7 +1,6 @@
  // It is use for footer:
  document.getElementById('year').textContent = new Date().getFullYear();
 
-console.log("Lets write JavaScript");
 let currentSong = new Audio();
 let songs = [];
 let currFolder = "";
@@ -19,7 +18,6 @@ function secondsToMinutesSeconds(seconds) {
 // Load songs from info.json
 async function getSongs(folder) {
     currFolder = folder;
-    console.log("Fetching songs from folder:", folder);
 
     let metadata = await fetch(`${folder}/info.json`)
         .then(res => res.json())
@@ -43,17 +41,34 @@ async function getSongs(folder) {
         let songDecoded = decodeURIComponent(songEncoded);
 
         let li = document.createElement("li");
-        li.innerHTML = `
-            <img class="invert" width="34" src="img/music.svg">
-            <div class="info">
-                <div>${songDecoded}</div>
-                <div>Artist</div>
-            </div>
-            <div class="playnow">
-                <span>Play Now</span>
-                <img class="invert" src="img/play.svg">
-            </div>
-        `;
+
+        let musicImg = document.createElement("img");
+        musicImg.className = "invert";
+        musicImg.width = 34;
+        musicImg.src = "img/music.svg";
+
+        let infoDiv = document.createElement("div");
+        infoDiv.className = "info";
+        let nameDiv = document.createElement("div");
+        nameDiv.textContent = songDecoded;
+        let artistDiv = document.createElement("div");
+        artistDiv.textContent = "Artist";
+        infoDiv.appendChild(nameDiv);
+        infoDiv.appendChild(artistDiv);
+
+        let playNowDiv = document.createElement("div");
+        playNowDiv.className = "playnow";
+        let playSpan = document.createElement("span");
+        playSpan.textContent = "Play Now";
+        let playImg = document.createElement("img");
+        playImg.className = "invert";
+        playImg.src = "img/play.svg";
+        playNowDiv.appendChild(playSpan);
+        playNowDiv.appendChild(playImg);
+
+        li.appendChild(musicImg);
+        li.appendChild(infoDiv);
+        li.appendChild(playNowDiv);
 
         li.addEventListener("click", () => playMusic(songEncoded));
 
@@ -72,8 +87,6 @@ function playMusic(encodedTrack, pause = false) {
     }
 
     let url = `${currFolder}/${encodedTrack}`;
-    console.log("Playing track:", url);
-
     currentSong.src = url;
 
     if (!pause) {
@@ -81,15 +94,13 @@ function playMusic(encodedTrack, pause = false) {
         play.src = "img/pause.svg";
     }
 
-    document.querySelector(".songinfo").innerHTML = decodeURIComponent(encodedTrack);
+    document.querySelector(".songinfo").textContent = decodeURIComponent(encodedTrack);
     document.querySelector(".songtime").innerHTML = "00:00 / 00:00";
 }
 
 
 // Display albums using albums.json
 async function displayAlbums() {
-    console.log("Displaying albums");
-
     let albums = await fetch("/songs/albums.json")
         .then(res => res.json())
         .catch(err => {
@@ -105,14 +116,23 @@ async function displayAlbums() {
         card.classList.add("card");
         card.dataset.folder = album.folder;
 
-        card.innerHTML = `
-            <div class="play">
-                <svg width="16" height="16"><path d="M5 20V4L19 12L5 20Z"/></svg>
-            </div>
-            <img src="${album.folder}/cover.jpg">
-            <h2>${album.title}</h2>
-            <p>${album.description}</p>
-        `;
+        let playDiv = document.createElement("div");
+        playDiv.className = "play";
+        playDiv.innerHTML = '<svg width="16" height="16"><path d="M5 20V4L19 12L5 20Z"/></svg>';
+
+        let coverImg = document.createElement("img");
+        coverImg.src = album.folder + "/cover.jpg";
+
+        let titleEl = document.createElement("h2");
+        titleEl.textContent = album.title;
+
+        let descEl = document.createElement("p");
+        descEl.textContent = album.description;
+
+        card.appendChild(playDiv);
+        card.appendChild(coverImg);
+        card.appendChild(titleEl);
+        card.appendChild(descEl);
 
         card.addEventListener("click", async () => {
             songs = await getSongs(album.folder);
